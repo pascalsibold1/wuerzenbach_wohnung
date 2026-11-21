@@ -1362,12 +1362,16 @@ function mkTowelRail(w){ const g = new THREE.Group(); [.5, .85, 1.2].forEach(y =
     tableLamp(g, -.4, .82, 0, .85, MAT.ceramic); vase(g, .3, .82, 0, .26, .07); flowers(g, .3, 1.06, 0, .8, .34); bookStack(g, .0, .82, .03, 3, .1); addF(g, w.x, w.z, w.n, [1.2, .34]);
     const wm = wallPlace('korridor', [443, 312], .03), mr = mkMirror(.9, 2.2, std({ color:0xd2dadc, metalness:.2, roughness:.06, emissive:0x3d4749 })); place(mr, wm.x, wm.z, wm.n, .22); furnG.add(mr); }
   { const w2 = wallPlace('korridor', [520, 277], .02), kinds = [0]; kinds.forEach((k, i) => { const t = 0; hang(k, .6, .8, w2.x + w2.ux * t, w2.z + w2.uz * t, w2.n, 1.2); }); }
-  // wardrobe on the south face of Zimmer 01's wall: closed oak cabinets (left, three doors), open coat niche on the right with hat shelf, rail, jackets and shoes
-  { const len = 1.95, c0 = fp(436.43, 244.6), nS = [-.2515, .970], gd = unit(.970, .2515), g = new THREE.Group(), H = 2.4, cw = 1.225, x0 = -len / 2 + cw, nx = len / 2 - x0, xc = (x0 + len / 2) / 2;
-    box(g, cw, H - .08, .5, -len / 2 + cw / 2, .08, .25, MAT.oak); box(g, cw - .04, .08, .44, -len / 2 + cw / 2, 0, .23, MAT.black);                                         // closed cabinets on a dark plinth
-    [1, 2].forEach(i => box(g, .006, H - .12, .006, -len / 2 + i * cw / 3, .1, .503, MAT.black));                                                                         // door reveals
-    [0, 1, 2].forEach(i => box(g, .014, .5, .016, -len / 2 + (i + 1) * cw / 3 - .05, 1.0, .515, MAT.black));                                                              // door handles
-    box(g, nx, H, .02, xc, 0, .01, MAT.oak); box(g, .02, H, .5, len / 2 - .01, 0, .25, MAT.oak); box(g, nx, .04, .5, xc, H - .04, .25, MAT.oak); box(g, nx - .02, .04, .4, xc, 2.0, .22, MAT.oak);   // niche: back, side, top, hat shelf
+  // wardrobe on the south face of Zimmer 01's wall (like the reference): closed cream doors with long black handles on the left, open niche with a floating walnut bench, LED light and coat rail on the right, fluted cabinets above the whole width
+  { const len = 1.95, c0 = fp(436.43, 244.6), nS = [-.2515, .970], g = new THREE.Group(), H = 2.4, TOP = 3.1, cw = .95, x0 = -len / 2 + cw, nx = len / 2 - x0, xc = (x0 + len / 2) / 2, WARD = std({ color:0xe4dbd0, roughness:.55 });
+    box(g, cw, H - .08, .5, -len / 2 + cw / 2, .08, .25, WARD); box(g, cw - .04, .08, .44, -len / 2 + cw / 2, 0, .23, MAT.black);                                       // closed cabinets on a dark plinth
+    box(g, .005, H - .12, .006, -len / 2 + cw / 2, .1, .503, MAT.black); [-1, 1].forEach(s => box(g, .014, .9, .02, -len / 2 + cw / 2 + s * .035, .55, .515, MAT.black));   // two doors, long vertical handles
+    box(g, len, TOP - H, .5, 0, H, .25, WARD);                                                                                                                         // cabinets above the whole width
+    for (let i = 0; i < Math.round(len / .032); i++) box(g, .014, TOP - H - .03, .01, -len / 2 + .02 + i * .032, H + .015, .505, WARD);                                // fluted fronts
+    for (let k = 1; k < 4; k++) box(g, .005, TOP - H - .02, .006, -len / 2 + k * len / 4, H + .01, .512, MAT.black);                                                    // four door joints
+    box(g, nx, H, .02, xc, 0, .01, WARD); box(g, .02, H, .5, len / 2 - .01, 0, .25, WARD);                                                                              // niche back and side
+    box(g, nx - .02, .2, .4, xc, .24, .22, DARKWOOD); soft(g, nx - .04, .07, .4, .03, xc, .44, .22, std({ color:0xb59d82, roughness:1 }));                              // floating walnut bench with cushion
+    box(g, nx - .12, .008, .02, xc, .23, .34, ledMat); box(g, nx - .04, .01, .02, xc, H - .01, .33, ledMat);                                                           // LED under the bench and under the top cabinets
     link(g, [x0 + .06, 1.78, .25], [len / 2 - .06, 1.78, .25], .012, MAT.brass, 8);                                                                                       // coat rail
     g.position.set(c0[0] + nS[0] * .02, 0, c0[1] + nS[1] * .02); g.rotation.y = Math.atan2(nS[0], nS[1]); furnG.add(g); addObb(c0[0] + nS[0] * .27, c0[1] + nS[1] * .27, len, .5, nS);
   }
