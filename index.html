@@ -30,8 +30,8 @@
   #sunRead { font-size:12.5px; line-height:1.4; } .sunSub { font-size:11.5px; color:#5d6d72; }
   #sunQuick { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; } #sunQuick button { padding:6px 4px; font-size:12px; text-align:center; }
   #sunBox > button { font-size:12.5px; padding:7px 9px; }
-  #variantWrap { margin-top:2px; } #variantBtns { display:flex; flex-direction:column; gap:4px; } #variantBtns button { padding:7px 10px; font-size:12px; line-height:1.25; }
-  #variantHead { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#6b7b80; margin:4px 2px 2px; }
+  #variantWrap, #floorWrap { margin-top:2px; } #variantBtns, #floorBtns { display:flex; flex-direction:column; gap:4px; } #variantBtns button, #floorBtns button { padding:7px 10px; font-size:12px; line-height:1.25; }
+  #variantHead, #floorHead { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#6b7b80; margin:4px 2px 2px; }
   #stopsHead { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:#6b7b80; margin:4px 2px 0; }
   #hint { bottom:16px; left:50%; transform:translateX(-50%); padding:8px 16px; font-size:12.5px; text-align:center; transition:opacity .6s; white-space:nowrap; }
   kbd { background:#fff; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; font:inherit; font-size:11.5px; }
@@ -130,6 +130,7 @@
     </div></div>
   <button id="fsBtn" class="only-touch">Fullscreen</button>
   <div id="variantWrap"><div id="variantHead">Layout variant</div><div id="variantBtns"><button data-v="3">Variant 3: walk-in shower, angled bath (default)</button><button data-v="2">Variant 2: bigger bath and dressing room</button><button data-v="1">Variant 1: original plan</button></div></div>
+  <div id="floorWrap"><div id="floorHead">Living area floor</div><div id="floorBtns"><button data-f="wood">Wood (default)</button><button data-f="stone">Beige natural stone</button></div></div>
   <div id="stopsWrap">
     <div id="stopsHead">Jump to</div>
     <div id="stops"></div>
@@ -468,7 +469,7 @@ MAT.skirt = std({ color:0xf7f6f3, roughness:.5 });
 MAT.parquet = std({ color:0xffffff, map:TEX.parquet, roughness:.5 });
 MAT.tileFloor = std({ color:0xffffff, map:TEX.tile, roughness:.38 });
 MAT.tileWall = std({ color:0xf4f2ee, map:TEX.tile, roughness:.3 });
-MAT.limeFloor = std({ color:0xeee5d6, roughness:.62 }); MAT.limeWall = std({ color:0xffffff, roughness:.55 });      // sandy limestone tiles of the two bathrooms (maps are assigned with the style)
+MAT.limeFloor = std({ color:0xeee5d6, roughness:.62 }); MAT.livingStone = std({ color:0xf5eee2, roughness:.5 }); MAT.limeWall = std({ color:0xffffff, roughness:.55 });      // sandy limestone tiles of the two bathrooms (maps are assigned with the style)
 MAT.terrace = std({ color:0xffffff, map:TEX.terrace, roughness:.85 });
 MAT.lawn = std({ color:0xffffff, map:TEX.lawn, roughness:1 });
 MAT.ground = std({ color:0xffffff, map:TEX.ground, roughness:1 });
@@ -570,9 +571,11 @@ const uvOak = (x, z) => [(x * cA + z * sA) / 2, (-x * sA + z * cA) / 2];
 const uvTile = (x, z) => [x / 1.2, z / 1.2];
 const LIME_ROOMS = ['bad', 'duwc', 'reduit', 'wc'];       // rooms with sandy limestone floor and walls
 const roomById = {};
+let livingWood = null, livingStone = null;       // the two floor options of the living area
 for (const r of DATA.rooms){
   roomById[r.id] = r;
   const fl = flatPoly(r.outer, r.holes, r.id === 'wohnen' ? -LV : 0, true, r.floor === 'oak' ? MAT.parquet : (LIME_ROOMS.includes(r.id) ? MAT.limeFloor : MAT.tileFloor), r.floor === 'oak' ? uvOak : uvTile); fl.userData.floor = true; floorG.add(fl);
+  if (r.id === 'wohnen'){ livingWood = fl; livingStone = flatPoly(r.outer, r.holes, -LV, true, MAT.livingStone, (x, z) => [x / 1.8, z / 1.8]); livingStone.userData.floor = true; livingStone.visible = false; floorG.add(livingStone); }
   const ce = flatPoly(r.outer, r.holes, CEIL, false, MAT.ceiling); roofG.add(ce);
   const rf = flatPoly(r.outer, r.holes, H_SLAB, true, MAT.roof, (x, z) => [x / 3, z / 3]); roofG.add(rf);
   // wall finishes from the traced wall runs
@@ -916,7 +919,7 @@ function applyStyle(i){
   [MAT.oak, MAT.oakDark].forEach(m => { m.map = wg.map; m.normalMap = wg.normal; m.normalScale.set(0.8, 0.8); m.needsUpdate = true; });
   MAT.oak.color.set(st.wood); MAT.oakDark.color.set(st.woodD);
   MAT.tileFloor.color.set(st.tile); MAT.tileWall.color.set(st.tileWall);
-  { const lm = cached('limestone', genLimestone); [MAT.limeFloor, MAT.limeWall].forEach(m => { m.map = lm.map; m.normalMap = lm.normal; m.normalScale.set(.8, .8); m.needsUpdate = true; }); }
+  { const lm = cached('limestone', genLimestone); [MAT.limeFloor, MAT.limeWall, MAT.livingStone].forEach(m => { m.map = lm.map; m.normalMap = lm.normal; m.normalScale.set(.8, .8); m.needsUpdate = true; }); }
   S.front.color.set(st.front.color); S.front.roughness = st.front.rough;
   MAT.brass.color.set(st.brass.color); MAT.brass.roughness = st.brass.rough; MAT.brass.metalness = st.brass.metal;
   stoneApply(S.counter, st.stone);
@@ -1799,6 +1802,9 @@ const STOPS = [
 ];
 if (VB){ const ri = STOPS.findIndex(s => s.name === 'Reduit 2'); if (ri >= 0) STOPS.splice(ri, 1); }
 document.querySelectorAll('#variantBtns button').forEach(b => { b.classList.toggle('on', b.dataset.v === ({ A:'1', B:'2', C:'3' })[VARIANT]); b.addEventListener('click', () => { const u = new URL(location.href); if (b.dataset.v === '3') u.searchParams.delete('variant'); else u.searchParams.set('variant', b.dataset.v); location.href = u.toString(); }); });
+const setFloor = k => { const st = k === 'stone'; if (livingWood) livingWood.visible = !st; if (livingStone) livingStone.visible = st; document.querySelectorAll('#floorBtns button').forEach(b => b.classList.toggle('on', b.dataset.f === (st ? 'stone' : 'wood'))); renderer.shadowMap.needsUpdate = true; };
+document.querySelectorAll('#floorBtns button').forEach(b => b.addEventListener('click', () => setFloor(b.dataset.f)));
+setFloor(new URLSearchParams(location.search).get('floor') === 'stone' ? 'stone' : 'wood');
 const stopsEl = el('stops'); STOPS.forEach((s, i) => { const b = document.createElement('button'); b.textContent = (i < 9 ? (i + 1) + ' · ' : '') + s.name; b.addEventListener('click', () => jump(s)); stopsEl.appendChild(b); });
 function jump(s){ if (mode !== 'walk') return; teleport(s.at, s.look); document.body.classList.remove('menuOpen'); }
 
